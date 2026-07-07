@@ -1,65 +1,90 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 
-export default function Home() {
+const SPLASH_DURATION_MS = 4000;
+
+export default function Splash() {
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    const leaveTimer = setTimeout(() => setLeaving(true), SPLASH_DURATION_MS - 400);
+    const redirectTimer = setTimeout(() => router.replace("/home"), SPLASH_DURATION_MS);
+    return () => {
+      clearTimeout(leaveTimer);
+      clearTimeout(redirectTimer);
+    };
+  }, [router]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-canvas transition-opacity duration-500 ${
+        leaving ? "opacity-0" : "opacity-100"
+      }`}
+    >
+      {/* ambient glow */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/15 blur-[130px]" />
+        <div className="absolute left-1/3 top-1/4 h-[300px] w-[300px] rounded-full bg-bronze/20 blur-[110px]" />
+      </div>
+
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.05]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, var(--color-champagne) 1px, transparent 1px), linear-gradient(to bottom, var(--color-champagne) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+      />
+
+      <div className="relative flex flex-col items-center">
+        <div className="relative animate-splash-pulse">
+          <div className="relative animate-splash-glitch overflow-hidden rounded-3xl">
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src="/vablogo.jpg"
+              alt="VAB — Verified Artist Booking"
+              width={260}
+              height={296}
+              priority
+              className="select-none"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="pointer-events-none absolute inset-x-0 -inset-y-1/2 overflow-hidden">
+              <div className="animate-splash-scan h-1/3 w-full bg-gradient-to-b from-transparent via-highlight/50 to-transparent" />
+            </div>
+          </div>
+
+          {/* RGB-split glitch ghosts */}
+          <Image
+            src="/vablogo.jpg"
+            alt=""
+            aria-hidden
+            width={260}
+            height={296}
+            className="animate-splash-glitch-r pointer-events-none absolute top-0 left-0 select-none mix-blend-screen"
+            style={{ filter: "hue-rotate(160deg) saturate(1.8)" }}
+          />
+          <Image
+            src="/vablogo.jpg"
+            alt=""
+            aria-hidden
+            width={260}
+            height={296}
+            className="animate-splash-glitch-r pointer-events-none absolute top-0 left-0 select-none mix-blend-screen"
+            style={{ filter: "hue-rotate(-140deg) saturate(1.8)", animationDelay: "0.15s" }}
+          />
         </div>
-      </main>
+
+        <p className="animate-fade-up mt-9 text-xs font-semibold uppercase tracking-[0.35em] text-champagne">
+          Verified Artist Booking
+        </p>
+
+        <div className="mt-8 h-[3px] w-56 overflow-hidden rounded-full bg-surface">
+          <div className="animate-splash-progress h-full bg-gradient-brand" />
+        </div>
+      </div>
     </div>
   );
 }
